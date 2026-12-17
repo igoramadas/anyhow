@@ -295,6 +295,55 @@ describe("Anyhow Main Tests", function () {
         }
     })
 
+    it("Clone arguments before custom preprocessors on debug JSON messages without maskSecrets", function () {
+        let loggedMessage = null
+        const originalLevels = anyhow.options.levels
+        const originalTimestamp = anyhow.options.timestamp
+        const originalClone = anyhow.options.preprocessorOptions.clone
+        const logger = {
+            name: "capture",
+            log: (_level, message) => {
+                loggedMessage = message
+            }
+        }
+        const source = {
+            token: {ciphertext: "secret ciphertext"},
+            nested: {text: "visible"}
+        }
+        const expected = JSON.stringify({
+            token: "[***]",
+            nested: {text: "visible"}
+        })
+
+        anyhow.setup(logger)
+        anyhow.setOptions({
+            levels: ["debug"],
+            compact: true,
+            timestamp: false,
+            preprocessorOptions: {clone: true},
+            preprocessors: [
+                "cleanup",
+                (args) => {
+                    for (const arg of args) {
+                        if (arg?.token) {
+                            arg.token = "[***]"
+                        }
+                    }
+                    return args
+                }
+            ]
+        })
+        anyhow.debug(source)
+        anyhow.setup("console")
+        anyhow.setOptions({levels: originalLevels, preprocessors: null, timestamp: originalTimestamp, preprocessorOptions: {clone: originalClone}})
+
+        if (loggedMessage != expected) {
+            throw `Expected '${expected}' but got '${loggedMessage}'.`
+        } else if (source.token.ciphertext != "secret ciphertext") {
+            throw "The logged object should not have been mutated."
+        }
+    })
+
     it("Direct call to anyhow.log() passing info level and a string", function (done) {
         let logged = capcon
             .captureStdout(function scope() {

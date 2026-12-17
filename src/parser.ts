@@ -1,7 +1,7 @@
 // Anyhow: Parser
 
 import {AnyhowOptions, PreProcessor} from "./types"
-import {flattenArray, isArray, isFunction, isNil, isObject, isString} from "./utils"
+import {cloneDeep, flattenArray, isArray, isFunction, isNil, isObject, isString} from "./utils"
 import preprocessors from "./preprocessors"
 import util from "util"
 
@@ -168,9 +168,11 @@ class AnyhowParser {
                 args = flattenArray(args)
             }
 
-            // Execute built-in preprocessors (if any).
+            // Execute built-in preprocessors (if any), or clone before custom preprocessors.
             if (builtinPreProcessors.length > 0) {
                 args = preprocessors.run(this.options, args, builtinPreProcessors as PreProcessor[])
+            } else if (customPreProcessors.length > 0 && this.options.preprocessorOptions?.clone) {
+                args = cloneDeep(args, this.isDebug, this.options.maxDepth + 1)
             }
 
             // Execute custom preprocessors (if any).
