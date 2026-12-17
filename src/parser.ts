@@ -174,15 +174,13 @@ class AnyhowParser {
             }
 
             // Execute custom preprocessors (if any).
-            if (!jsonMode) {
-                for (let pp of customPreProcessors) {
-                    try {
-                        args = pp(args) || args
-                    } catch (ex) {
-                        if (this.isDebug) {
-                            console.error("Anyhow: failed to execute custom preprocessor")
-                            console.error(ex)
-                        }
+            for (let pp of customPreProcessors) {
+                try {
+                    args = pp(args) || args
+                } catch (ex) {
+                    if (this.isDebug) {
+                        console.error("Anyhow: failed to execute custom preprocessor")
+                        console.error(ex)
                     }
                 }
             }
