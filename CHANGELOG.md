@@ -1,5 +1,9 @@
 # Changelog for Anyhow
 
+## 4.0.2
+
+- Fixed custom preprocessors not running on debug JSON messages, which could leak secrets masked only by custom preprocessing.
+
 ## 4.0.1
 
 - Fixed `friendlyErrors` with objects set as the error `reason`, extracting the message or serializing it.
