@@ -1,6 +1,6 @@
 {
     "name": "anyhow",
-    "version": "4.0.1",
+    "version": "4.0.2",
     "description": "Drop-in wrapper for Winston, Bunyan, Pino and console logs.",
     "keywords": [
         "anyhow",
